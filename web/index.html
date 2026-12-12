@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sistema de gestão da clínica de estética.">
+  <meta name="theme-color" content="#8E5F6B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Clínica">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="manifest" href="manifest.json">
+  <title>Clínica de Estética</title>
+  <style>
+    body { margin: 0; background: #fff; font-family: system-ui, sans-serif; }
+    #carregando { position: fixed; inset: 0; display: grid; place-items: center; color: #8E5F6B; }
+    #carregando img { width: 72px; height: 72px; border-radius: 16px; display: block; margin: 0 auto 12px; }
+  </style>
+</head>
+<body>
+  <div id="carregando"><div><img src="icons/Icon-192.png" alt=""><div>Carregando…</div></div></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('carregando'); if (el) el.remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
