@@ -33,7 +33,10 @@ jobs:
           channel: stable
           cache: true
       - name: Gerar pasta web
-        run: flutter create --org br.com.clinica --project-name clinica_estetica --platforms=web .
+        run: |
+          flutter create --org br.com.clinica --project-name clinica_estetica --platforms=web .
+          # o template cria um teste de exemplo que não pertence a este projeto
+          rm -f test/widget_test.dart
       - run: flutter pub get
       - name: Testes
         run: flutter test
