@@ -1,0 +1,35 @@
+# Mantém o projeto do Supabase (plano grátis) ativo: o Supabase pausa projetos
+# sem atividade por 7 dias. Esta tarefa chama o banco a cada 3 dias.
+name: Manter banco ativo
+
+on:
+  schedule:
+    # a cada 3 dias, 08:17 no horário de Brasília (11:17 UTC)
+    - cron: "17 11 */3 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/manter-banco-ativo.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chamar o banco
+        env:
+          SUPABASE_URL: https://inzzqqcicawfabnkowbo.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluenpxcWNpY2F3ZmFibmtvd2JvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNzc2MTUsImV4cCI6MjExMjY1MzYxNX0.ZZGUmKwqI1FgN7lcGUm_dQVPuVCW8bPzRTm1zycUqDE
+        run: |
+          for tentativa in 1 2 3; do
+            code=$(curl -s -o resposta.txt -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/rpc/keepalive" \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              -H "Content-Type: application/json" -d '{}')
+            echo "Tentativa $tentativa: HTTP $code — $(cat resposta.txt)"
+            [ "$code" = "200" ] && exit 0
+            sleep 30
+          done
+          echo "::error::O banco não respondeu. Veja se o projeto foi pausado no painel do Supabase."
+          exit 1

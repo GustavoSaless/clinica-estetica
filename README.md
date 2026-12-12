@@ -87,13 +87,14 @@ Flutter (Web para computador, Android, iOS) + Supabase (Postgres, Auth, RLS). Um
 ## Projeto já criado
 
 - Supabase: projeto **clinica-estetica**, região São Paulo (`sa-east-1`), URL `https://inzzqqcicawfabnkowbo.supabase.co`. Banco completo aplicado, testado e revisado pelo Security Advisor.
+- Banco sempre ativo: o workflow `.github/workflows/manter-banco-ativo.yml` chama o banco a cada 3 dias para o plano grátis não pausar (o GitHub desativa tarefas agendadas após 60 dias sem commits no repositório; qualquer atualização reativa).
 - Site: o workflow `.github/workflows/publicar-site.yml` compila o app para Web e publica no **GitHub Pages** a cada push na `main`. Antes do primeiro uso, ative em *Settings → Pages → Source: GitHub Actions*.
 
 ## Setup
 
 ### 1. Supabase
 1. Crie um projeto em supabase.com, de preferência na região **São Paulo (sa-east-1)**, por causa da LGPD.
-2. **SQL Editor**: cole `supabase/setup_completo.sql` (ou rode as migrations 0001 a 0004, nesta ordem). Isso cria todas as tabelas, regras de acesso e o bucket privado `patient-photos`.
+2. **SQL Editor**: cole `supabase/setup_completo.sql` (ou rode as migrations 0001 a 0005, nesta ordem). Isso cria todas as tabelas, regras de acesso e o bucket privado `patient-photos`.
 3. **Authentication → Sign In / Providers → Email**: **desative "Allow new users to sign up"**.
 4. **Authentication → Users → Add user**: crie um usuário para cada pessoa da equipe e marque *Auto Confirm User*.
 5. Ajuste o nome que aparece no histórico. Também dá para mudar no app, no menu da conta → "Alterar meu nome":

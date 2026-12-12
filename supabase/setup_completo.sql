@@ -1164,3 +1164,18 @@ revoke execute on function public.has_photo_consent(uuid, public.photo_consent_k
 grant execute on function public.is_staff() to authenticated;
 grant execute on function public.current_staff_name() to authenticated;
 grant execute on function public.has_photo_consent(uuid, public.photo_consent_kind) to authenticated;
+
+
+-- >>>>>>>>>>>>>>>>>>>> 0005_keepalive.sql <<<<<<<<<<<<<<<<<<<<
+
+-- Chamada pela tarefa agendada do GitHub (.github/workflows/manter-banco-ativo.yml)
+-- a cada 3 dias para o projeto no plano grátis não pausar por inatividade.
+-- Só devolve a hora do servidor; não lê nenhuma tabela.
+create or replace function public.keepalive()
+returns timestamptz
+language sql stable
+set search_path = ''
+as $$ select now() $$;
+
+revoke execute on function public.keepalive() from public;
+grant execute on function public.keepalive() to anon, authenticated;
