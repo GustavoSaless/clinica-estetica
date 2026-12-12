@@ -1,0 +1,59 @@
+# Compila o app Flutter para Web e publica no GitHub Pages a cada push na main.
+# Antes do primeiro uso: Settings > Pages > Source = "GitHub Actions".
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # Valores públicos por natureza (a proteção dos dados é o RLS do banco).
+  # Nunca coloque a service_role aqui.
+  SUPABASE_URL: https://inzzqqcicawfabnkowbo.supabase.co
+  SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluenpxcWNpY2F3ZmFibmtvd2JvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNzc2MTUsImV4cCI6MjExMjY1MzYxNX0.ZZGUmKwqI1FgN7lcGUm_dQVPuVCW8bPzRTm1zycUqDE
+  CLINIC_NAME: Clínica de Estética
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Gerar pasta web
+        run: flutter create --org br.com.clinica --project-name clinica_estetica --platforms=web .
+      - run: flutter pub get
+      - name: Testes
+        run: flutter test
+      - name: Compilar
+        run: >
+          flutter build web --release
+          --base-href "/${{ github.event.repository.name }}/"
+          --dart-define=SUPABASE_URL="$SUPABASE_URL"
+          --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+          --dart-define=CLINIC_NAME="$CLINIC_NAME"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
