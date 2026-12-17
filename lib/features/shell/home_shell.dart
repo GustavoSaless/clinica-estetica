@@ -71,6 +71,58 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
+  Future<void> _changePassword() async {
+    final a = TextEditingController();
+    final b = TextEditingController();
+    String? erro;
+    final nova = await showDialog<String>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, set) => AlertDialog(
+          title: const Text('Trocar senha'),
+          content: SizedBox(
+            width: 380,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(controller: a, obscureText: true, decoration: const InputDecoration(labelText: 'Nova senha')),
+              const SizedBox(height: 12),
+              TextField(controller: b, obscureText: true, decoration: const InputDecoration(labelText: 'Repita a nova senha')),
+              if (erro != null) ...[
+                const SizedBox(height: 10),
+                Text(erro!, style: TextStyle(color: Colors.red.shade700)),
+              ],
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+            FilledButton(
+              onPressed: () {
+                if (a.text.length < 8) {
+                  set(() => erro = 'Use pelo menos 8 caracteres.');
+                  return;
+                }
+                if (a.text != b.text) {
+                  set(() => erro = 'As senhas não conferem.');
+                  return;
+                }
+                Navigator.pop(c, a.text);
+              },
+              child: const Text('Salvar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    a.dispose();
+    b.dispose();
+    if (nova == null || !mounted) return;
+    try {
+      await const AuthRepository().changePassword(nova);
+      if (mounted) showSnack(context, 'Senha alterada. Use a nova senha no próximo login.');
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e), error: true);
+    }
+  }
+
   Future<void> _signOut() async {
     final ok = await confirmDialog(context,
         title: 'Sair', message: 'Deseja sair do sistema?', confirmLabel: 'Sair');
@@ -80,9 +132,14 @@ class _HomeShellState extends State<HomeShell> {
   Widget _userMenu({bool compact = false}) {
     return PopupMenuButton<String>(
       tooltip: 'Conta',
-      onSelected: (v) => v == 'name' ? _editName() : _signOut(),
+      onSelected: (v) => switch (v) {
+        'name' => _editName(),
+        'password' => _changePassword(),
+        _ => _signOut(),
+      },
       itemBuilder: (_) => const [
         PopupMenuItem(value: 'name', child: ListTile(leading: Icon(Icons.badge_outlined), title: Text('Alterar meu nome'))),
+        PopupMenuItem(value: 'password', child: ListTile(leading: Icon(Icons.key_outlined), title: Text('Trocar senha'))),
         PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout), title: Text('Sair'))),
       ],
       child: Padding(

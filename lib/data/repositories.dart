@@ -27,6 +27,10 @@ class AuthRepository {
     await _db.from('profiles').update({'display_name': name.trim()}).eq('id', user.id);
   }
 
+  Future<void> changePassword(String newPassword) async {
+    await _db.auth.updateUser(UserAttributes(password: newPassword));
+  }
+
   /// Confirma a senha do usuário logado (para dados restritos).
   Future<bool> reauthenticate(String password) async {
     final email = _db.auth.currentUser?.email;
